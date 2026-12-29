@@ -4,11 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily Brain Arcade — 3 Daily Word & Trivia Games</title>
-  <meta name="description" content="Play 3 free daily brain games: Obscure Trivia, Top Pick, and Timeline Order. Challenge friends with your daily score!" />
-  
-  <!-- GOOGLE ADSENSE SCRIPT GOES HERE ONCE APPROVED -->
-  <!-- <script async src="https://googlesyndication.com" crossorigin="anonymous"></script> -->
-
+  <meta name="description" content="Play 3 free daily brain games: Obscure Trivia, Top Pick, and Timeline Order." />
   <style>
     :root {
       --bg: #0f172a;
@@ -37,15 +33,11 @@
     }
     nav button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
     main { width: 100%; max-width: 680px; padding: 20px; flex: 1; }
-    
-    /* Ad Slot Styling (AdSense Compliant) */
     .ad-banner {
       width: 100%; min-height: 90px; background: #162032; border: 1px dashed #334155;
       border-radius: 8px; margin: 16px 0; display: flex; align-items: center;
       justify-content: center; color: #64748b; font-size: 0.8rem; text-align: center;
     }
-
-    /* Hub Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
     .card {
       background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 20px;
@@ -58,8 +50,6 @@
       display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem;
       font-weight: 700; background: #0284c7; color: white;
     }
-
-    /* Game Box */
     .game-box { background: var(--card); border-radius: 14px; padding: 24px; border: 1px solid #334155; }
     .timer-bar { height: 8px; background: #334155; border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
     .timer-fill { height: 100%; background: var(--accent); width: 100%; transition: width 0.2s linear; }
@@ -92,37 +82,32 @@
 <body>
 
   <header>
-    <h1 onclick="showHub()">⚡ DAILY ARCADE</h1>
+    <h1 id="logo-btn">⚡ DAILY ARCADE</h1>
     <nav>
-      <button onclick="startGame('niche')" id="nav-niche">1. Niche</button>
-      <button onclick="startGame('popular')" id="nav-popular">2. Top Pick</button>
-      <button onclick="startGame('order')" id="nav-order">3. Timeline</button>
+      <button id="nav-niche">1. Niche</button>
+      <button id="nav-popular">2. Top Pick</button>
+      <button id="nav-order">3. Timeline</button>
     </nav>
   </header>
 
   <main>
-    <!-- TOP AD SLOT -->
-    <div class="ad-banner">
-      <!-- Replace this div's text with your Google AdSense <ins> ad unit code later -->
-      Ad Space (728x90 / Responsive Banner)
-    </div>
+    <div class="ad-banner">Ad Space (728x90 / Responsive Banner)</div>
 
-    <!-- HOME HUB -->
     <section id="hub-view">
       <h2>Pick Today's Challenge</h2>
       <p style="color: var(--muted);">Three fast daily games. Play all three and share your score grid.</p>
       <div class="grid">
-        <div class="card" onclick="startGame('niche')">
+        <div class="card" id="card-niche">
           <span class="badge">KRILLION STYLE</span>
           <h2 style="margin-top:10px;">1. Niche Pick</h2>
           <p>Name the <strong>rarest</strong> valid answer in each category before the 20s timer runs out.</p>
         </div>
-        <div class="card" onclick="startGame('popular')">
+        <div class="card" id="card-popular">
           <span class="badge" style="background:#16a34a;">REVERSE MODE</span>
           <h2 style="margin-top:10px;">2. Crowd Mind</h2>
           <p>Guess the <strong>#1 most obvious</strong> answer that 90% of players type first.</p>
         </div>
-        <div class="card" onclick="startGame('order')">
+        <div class="card" id="card-order">
           <span class="badge" style="background:#ca8a04;">SPEED PUZZLE</span>
           <h2 style="margin-top:10px;">3. Oldest First</h2>
           <p>Tap the items in exact chronological order from oldest to newest.</p>
@@ -130,7 +115,6 @@
       </div>
     </section>
 
-    <!-- GAME VIEW (NICHE & POPULAR) -->
     <section id="trivia-view" class="game-box hidden">
       <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:0.9rem;">
         <span id="round-label">Round 1 / 5</span>
@@ -138,14 +122,13 @@
       </div>
       <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
       <div class="prompt" id="prompt-text">Loading...</div>
-      <form onsubmit="submitTrivia(event)">
+      <form id="trivia-form">
         <input type="text" id="answer-input" placeholder="Type your answer..." autocomplete="off" />
         <button type="submit" class="btn">Lock In Answer</button>
       </form>
       <div class="feedback" id="feedback-text"></div>
     </section>
 
-    <!-- GAME VIEW (CHRONOLOGICAL ORDER) -->
     <section id="order-view" class="game-box hidden">
       <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:0.9rem;">
         <span>Tap from OLDEST to NEWEST</span>
@@ -156,32 +139,24 @@
       <div class="feedback" id="order-feedback"></div>
     </section>
 
-    <!-- RESULTS VIEW -->
     <section id="result-view" class="game-box hidden" style="text-align:center;">
       <h2 id="result-title">Game Complete!</h2>
       <p id="result-score" style="font-size:1.5rem; font-weight:800; color:var(--accent);"></p>
       <pre id="emoji-grid" style="font-size:1.4rem; background:#0f172a; padding:16px; border-radius:8px;"></pre>
-      <button class="btn" onclick="copyShare()">📋 Copy Score to Share</button>
-      <button class="btn btn-secondary" onclick="showHub()">Back to All 3 Games</button>
+      <button class="btn" id="copy-btn">📋 Copy Score to Share</button>
+      <button class="btn btn-secondary" id="back-hub-btn">Back to All 3 Games</button>
     </section>
 
-    <!-- BOTTOM AD SLOT -->
-    <div class="ad-banner">
-      <!-- Replace with second Google AdSense unit later -->
-      Ad Space (Responsive Multiplex / Display)
-    </div>
+    <div class="ad-banner">Ad Space (Responsive Multiplex / Display)</div>
   </main>
 
   <footer>
-    <a href="#" onclick="showHub()">Games</a> •
+    <a href="#" id="footer-games">Games</a> •
     <a href="privacy.html">Privacy Policy & Terms</a>
     <p style="margin-top:8px;">© 2026 Daily Arcade. Free browser brain games.</p>
   </footer>
 
   <script>
-    // ==========================================
-    // GAME DATABASE (Edit or add daily questions here!)
-    // ==========================================
     const DATA = {
       niche: [
         { q: "Name a country in South America", answers: { "brazil": 10, "argentina": 20, "chile": 35, "peru": 35, "colombia": 40, "uruguay": 65, "paraguay": 75, "bolivia": 70, "ecuador": 65, "guyana": 95, "suriname": 100, "venezuela": 50 } },
@@ -195,33 +170,36 @@
         { q: "First thing people check in the morning", top: ["phone", "mobile", "time", "whatsapp"], all: ["phone", "mobile", "time", "whatsapp", "email", "news"] },
         { q: "Most famous superhero", top: ["spiderman", "spider-man", "batman", "superman"], all: ["spiderman", "spider-man", "batman", "superman", "iron man", "ironman"] },
         { q: "Most common hot beverage", top: ["tea", "chai", "coffee"], all: ["tea", "chai", "coffee", "hot chocolate"] },
-{ q: "Month with a major global holiday", top: ["december", "january"], all: ["december", "january", "october", "november"] }
-],
-order: {
-prompt: "Tap these inventions from OLDEST to NEWEST:",
-items: [
-{ name: "Telephone (1876)", year: 1876 },
-{ name: "Television (1927)", year: 1927 },
-{ name: "World Wide Web (1989)", year: 1989 },
-{ name: "First iPhone (2007)", year: 2007 }
-]
-}
-};
-let currentMode = "";
-let round = 0;
-let score = 0;
-let timer = null;
-let timeLeft = 20;
-let emojiHistory = [];
-let orderStep = 0;
-let lives = 3;
-function hideAll() {
-["hub-view", "trivia-view", "order-view", "result-view"].forEach(id => document.getElementById(id).classList.add("hidden"));
-["nav-niche", "nav-popular", "nav-order"].forEach(id => document.getElementById(id).classList.remove("active"));
-clearInterval(timer);
-}
-function showHub() {
-hideAll();
+        { q: "Month with a major global holiday", top: ["december", "january"], all: ["december", "january", "october", "november"] }
+      ],
+      order: {
+        prompt: "Tap these inventions from OLDEST to NEWEST:",
+        items: [
+          { name: "Telephone (1876)", year: 1876 },
+          { name: "Television (1927)", year: 1927 },
+          { name: "World Wide Web (1989)", year: 1989 },
+          { name: "First iPhone (2007)", year: 2007 }
+        ]
+      }
+    };
+
+    let currentMode = "";
+    let round = 0;
+    let score = 0;
+    let timer = null;
+    let timeLeft = 20;
+    let emojiHistory = [];
+    let orderStep = 0;
+    let lives = 3;
+
+    function hideAll() {
+      ["hub-view", "trivia-view", "order-view", "result-view"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["nav-niche", "nav-popular", "nav-order"].forEach(id => document.getElementById(id).classList.remove("active"));
+      clearInterval(timer);
+    }
+
+    function showHub() {
+      hideAll();
 document.getElementById("hub-view").classList.remove("hidden");
 }
 function startGame(mode) {
@@ -344,3 +322,14 @@ const text = document.getElementById("emoji-grid").innerText + "\nPlay free at: 
 navigator.clipboard.writeText(text);
 alert("Score copied! Paste it in WhatsApp or X.");
 }
+document.getElementById("logo-btn").addEventListener("click", showHub);
+document.getElementById("footer-games").addEventListener("click", (e) => { e.preventDefault(); showHub(); });
+document.getElementById("back-hub-btn").addEventListener("click", showHub);
+document.getElementById("copy-btn").addEventListener("click", copyShare);
+document.getElementById("trivia-form").addEventListener("submit", submitTrivia);
+document.getElementById("nav-niche").addEventListener("click", () => startGame("niche"));
+document.getElementById("card-niche").addEventListener("click", () => startGame("niche"));
+document.getElementById("nav-popular").addEventListener("click", () => startGame("popular"));
+document.getElementById("card-popular").addEventListener("click", () => startGame("popular"));
+document.getElementById("nav-order").addEventListener("click", () => startGame("order"));
+document.getElementById("card-order").addEventListener("click", () => startGame("order"));
