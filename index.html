@@ -84,9 +84,9 @@
   <header>
     <h1 id="logo-btn">⚡ DAILY ARCADE</h1>
     <nav>
-      <button id="nav-niche">1. Niche</button>
-      <button id="nav-popular">2. Top Pick</button>
-      <button id="nav-order">3. Timeline</button>
+      <button type="button" id="nav-niche">1. Niche</button>
+      <button type="button" id="nav-popular">2. Top Pick</button>
+      <button type="button" id="nav-order">3. Timeline</button>
     </nav>
   </header>
 
@@ -143,8 +143,8 @@
       <h2 id="result-title">Game Complete!</h2>
       <p id="result-score" style="font-size:1.5rem; font-weight:800; color:var(--accent);"></p>
       <pre id="emoji-grid" style="font-size:1.4rem; background:#0f172a; padding:16px; border-radius:8px;"></pre>
-      <button class="btn" id="copy-btn">📋 Copy Score to Share</button>
-      <button class="btn btn-secondary" id="back-hub-btn">Back to All 3 Games</button>
+      <button type="button" class="btn" id="copy-btn">📋 Copy Score to Share</button>
+      <button type="button" class="btn btn-secondary" id="back-hub-btn">Back to All 3 Games</button>
     </section>
 
     <div class="ad-banner">Ad Space (Responsive Multiplex / Display)</div>
@@ -193,13 +193,18 @@
     let lives = 3;
 
     function hideAll() {
-      ["hub-view", "trivia-view", "order-view", "result-view"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      ["nav-niche", "nav-popular", "nav-order"].forEach(id => document.getElementById(id).classList.remove("active"));
-      clearInterval(timer);
-    }
-
-    function showHub() {
-      hideAll();
+      const views = ["hub-view", "trivia-view", "order-view", "result-view"];
+      for (let i = 0; i < views.length; i++) {
+        document.getElementById(views[i]).classList.add("hidden");
+      }
+      const navs = ["nav-niche", "nav-popular", "nav-order"];
+for (let i = 0; i < navs.length; i++) {
+document.getElementById(navs[i]).classList.remove("active");
+}
+clearInterval(timer);
+}
+function showHub() {
+hideAll();
 document.getElementById("hub-view").classList.remove("hidden");
 }
 function startGame(mode) {
@@ -218,9 +223,12 @@ nextTriviaRound();
 }
 function nextTriviaRound() {
 const list = DATA[currentMode];
-if (round >= list.length) return finishGame();
-document.getElementById("round-label").innerText = Round ${round + 1} / ${list.length};
-document.getElementById("score-label").innerText = Score: ${score};
+if (round >= list.length) {
+finishGame();
+return;
+}
+document.getElementById("round-label").innerText = "Round " + (round + 1) + " / " + list.length;
+document.getElementById("score-label").innerText = "Score: " + score;
 document.getElementById("prompt-text").innerText = list[round].q;
 document.getElementById("feedback-text").innerText = "";
 const input = document.getElementById("answer-input");
@@ -229,13 +237,13 @@ input.focus();
 timeLeft = 20;
 document.getElementById("timer-fill").style.width = "100%";
 clearInterval(timer);
-timer = setInterval(() => {
+timer = setInterval(function() {
 timeLeft -= 0.2;
 document.getElementById("timer-fill").style.width = (timeLeft / 20 * 100) + "%";
 if (timeLeft <= 0) {
 clearInterval(timer);
 emojiHistory.push("🟥");
-document.getElementById("feedback-text").innerHTML = <span style="color:var(--red)">Time's up! 0 pts</span>;
+document.getElementById("feedback-text").innerHTML = 'Time's up! 0 pts';
 round++;
 setTimeout(nextTriviaRound, 1100);
 }
@@ -252,23 +260,23 @@ if (item.answers[ans]) {
 const pts = item.answers[ans];
 score += pts;
 emojiHistory.push(pts >= 70 ? "💎" : pts >= 40 ? "🟩" : "🟨");
-fb.innerHTML = <span style="color:var(--green)">Nice! "${ans.toUpperCase()}" earned +${pts} rarity points!</span>;
+fb.innerHTML = 'Nice! "' + ans.toUpperCase() + '" earned +' + pts + ' rarity points!';
 } else {
 emojiHistory.push("🟥");
-fb.innerHTML = <span style="color:var(--red)">Not in our valid list! 0 pts</span>;
+fb.innerHTML = 'Not in our valid list! 0 pts';
 }
 } else {
-if (item.top.includes(ans)) {
+if (item.top.indexOf(ans) !== -1) {
 score += 100;
 emojiHistory.push("🔥");
-fb.innerHTML = <span style="color:var(--green)">Spot on! #1 Crowd Pick (+100 pts)</span>;
-} else if (item.all.includes(ans)) {
+fb.innerHTML = 'Spot on! #1 Crowd Pick (+100 pts)';
+} else if (item.all.indexOf(ans) !== -1) {
 score += 50;
 emojiHistory.push("🟨");
-fb.innerHTML = <span style="color:var(--yellow)">Close! Good answer, not the #1 pick (+50 pts)</span>;
+fb.innerHTML = 'Close! Good answer, not the #1 pick (+50 pts)';
 } else {
 emojiHistory.push("🟥");
-fb.innerHTML = <span style="color:var(--red)">Missed the crowd! 0 pts</span>;
+fb.innerHTML = 'Missed the crowd! 0 pts';
 }
 }
 round++;
@@ -283,39 +291,45 @@ document.getElementById("order-lives").innerText = "Lives: ❤️❤️❤️";
 document.getElementById("order-feedback").innerText = "";
 const container = document.getElementById("order-options");
 container.innerHTML = "";
-const shuffled = [...DATA.order.items].sort(() => Math.random() - 0.5);
-shuffled.forEach(item => {
+const shuffled = DATA.order.items.slice().sort(function() { return Math.random() - 0.5; });
+for (let i = 0; i < shuffled.length; i++) {
+const item = shuffled[i];
 const btn = document.createElement("button");
+btn.type = "button";
 btn.className = "option-btn";
 btn.innerText = item.name.split(" (")[0];
-btn.onclick = () => checkOrder(item, btn);
+btn.onclick = function() { checkOrder(item, btn); };
 container.appendChild(btn);
-});
+}
 }
 function checkOrder(item, btn) {
 const correctItem = DATA.order.items[orderStep];
 if (item.year === correctItem.year) {
 btn.style.background = "#15803d";
-btn.innerText = ✅ ${orderStep + 1}. ${item.name};
+btn.innerText = "✅ " + (orderStep + 1) + ". " + item.name;
 btn.disabled = true;
 score += 100;
 emojiHistory.push("🟩");
 orderStep++;
-if (orderStep === DATA.order.items.length) setTimeout(finishGame, 700);
+if (orderStep === DATA.order.items.length) {
+setTimeout(finishGame, 700);
+}
 } else {
 lives--;
 emojiHistory.push("🟥");
 document.getElementById("order-lives").innerText = "Lives: " + "❤️".repeat(lives);
-document.getElementById("order-feedback").innerHTML = <span style="color:var(--red)">Wrong order! Try an older one.</span>;
-if (lives <= 0) setTimeout(finishGame, 700);
+document.getElementById("order-feedback").innerHTML = 'Wrong order! Try an older one.';
+if (lives <= 0) {
+setTimeout(finishGame, 700);
+}
 }
 }
 function finishGame() {
 hideAll();
 document.getElementById("result-view").classList.remove("hidden");
 document.getElementById("result-title").innerText = currentMode.toUpperCase() + " COMPLETE!";
-document.getElementById("result-score").innerText = Final Score: ${score};
-document.getElementById("emoji-grid").innerText = Daily Arcade (${currentMode})\n${emojiHistory.join(" ")}\nScore: ${score};
+document.getElementById("result-score").innerText = "Final Score: " + score;
+document.getElementById("emoji-grid").innerText = "Daily Arcade (" + currentMode + ")\n" + emojiHistory.join(" ") + "\nScore: " + score;
 }
 function copyShare() {
 const text = document.getElementById("emoji-grid").innerText + "\nPlay free at: " + window.location.href;
@@ -323,13 +337,13 @@ navigator.clipboard.writeText(text);
 alert("Score copied! Paste it in WhatsApp or X.");
 }
 document.getElementById("logo-btn").addEventListener("click", showHub);
-document.getElementById("footer-games").addEventListener("click", (e) => { e.preventDefault(); showHub(); });
+document.getElementById("footer-games").addEventListener("click", function(e) { e.preventDefault(); showHub(); });
 document.getElementById("back-hub-btn").addEventListener("click", showHub);
 document.getElementById("copy-btn").addEventListener("click", copyShare);
 document.getElementById("trivia-form").addEventListener("submit", submitTrivia);
-document.getElementById("nav-niche").addEventListener("click", () => startGame("niche"));
-document.getElementById("card-niche").addEventListener("click", () => startGame("niche"));
-document.getElementById("nav-popular").addEventListener("click", () => startGame("popular"));
-document.getElementById("card-popular").addEventListener("click", () => startGame("popular"));
-document.getElementById("nav-order").addEventListener("click", () => startGame("order"));
-document.getElementById("card-order").addEventListener("click", () => startGame("order"));
+document.getElementById("nav-niche").addEventListener("click", function() { startGame("niche"); });
+document.getElementById("card-niche").addEventListener("click", function() { startGame("niche"); });
+document.getElementById("nav-popular").addEventListener("click", function() { startGame("popular"); });
+document.getElementById("card-popular").addEventListener("click", function() { startGame("popular"); });
+document.getElementById("nav-order").addEventListener("click", function() { startGame("order"); });
+document.getElementById("card-order").addEventListener("click", function() { startGame("order"); });
